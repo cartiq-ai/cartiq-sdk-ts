@@ -11,6 +11,12 @@ updates:
     ignore:
       - dependency-name: "@types/node"
         update-types: [version-update:semver-major]
+      # vitest 5 needs @types/node 22+ and Node 22.12+.
+      - dependency-name: vitest
+        update-types: [version-update:semver-major]
+      # openapi-typescript 7 doesn't accept TypeScript 7 as a peer yet.
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
   - package-ecosystem: github-actions
     directory: /
     schedule:
