@@ -3,13 +3,24 @@
 TypeScript client for the [CartIQ](https://www.cartiq.net) market API: grounded product search,
 barcode lookup, offers, price history and market intelligence over resolved commerce catalogs.
 
-- Zero runtime dependencies. Uses the global `fetch`, so it runs on Node 18+, Deno, Bun,
-  browsers and edge runtimes.
+- Zero runtime dependencies. Uses the global `fetch`. CI runs the full suite on Node.js 22/24
+  and smoke-tests the built package on Node.js 18/20, Bun and Deno. Browser and edge runtimes
+  are not currently included in CI.
 - One typed method per tool. Parameter and result types are generated from the API's OpenAPI
   contract (`spec/openapi.json`).
 - Typed errors carrying the API's closed set of refusal codes, plus automatic retries where the
   contract says a retry helps.
 - ESM and CommonJS builds with type declarations.
+
+## Runtime support
+
+CI verifies the built package in these environments:
+
+- **Node.js 22 and 24:** lint, typecheck, tests and production build.
+- **Node.js 18 and 20:** smoke test against the built package.
+- **Bun and Deno:** smoke test against the same built package, using a stubbed `fetch` so no API key or network request is needed.
+
+Browsers and Cloudflare Workers are not currently covered by CI. Their support should be verified with a dedicated browser or Workers runtime harness before being described as tested.
 
 ## Install
 
