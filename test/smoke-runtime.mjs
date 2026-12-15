@@ -13,9 +13,7 @@ function assert(condition, message) {
 const environment = globalThis.process?.env;
 const expectedApiKey = environment?.CARTIQ_API_KEY;
 const expectedMarket = environment?.CARTIQ_MARKET || DEFAULT_MARKET;
-const expectedBaseUrl = (
-  environment?.CARTIQ_API_URL || DEFAULT_BASE_URL
-).replace(/\/+$/, "");
+const expectedBaseUrl = (environment?.CARTIQ_API_URL || DEFAULT_BASE_URL).replace(/\/+$/, "");
 
 let request;
 const fetch = async (input, init = {}) => {
@@ -47,18 +45,14 @@ assert(
   `unexpected request URL: ${request.url.href}`,
 );
 assert(
-  request.headers.get("authorization") ===
-    (expectedApiKey ? `Bearer ${expectedApiKey}` : null),
+  request.headers.get("authorization") === (expectedApiKey ? `Bearer ${expectedApiKey}` : null),
   "environment-based API key handling should be safe and consistent",
 );
 assert(
   request.headers.get("accept") === "application/json",
   "request should include the JSON accept header",
 );
-assert(
-  request.headers.get("x-request-id") === "runtime-smoke",
-  "request ID should be forwarded",
-);
+assert(request.headers.get("x-request-id") === "runtime-smoke", "request ID should be forwarded");
 assert(
   request.headers.get("user-agent") === `cartiq-sdk-ts/${VERSION}`,
   "server runtimes should receive the SDK user-agent",
