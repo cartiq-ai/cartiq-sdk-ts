@@ -58,3 +58,44 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
       - run: node test/smoke-dist.mjs
+
+  # The build above is shared with Node 18/20; exercise the same dist output
+  # on runtimes that provide fetch/process differently from Node.
+  runtime-alt:
+    name: Runtime smoke (${{ matrix.runtime }})
+    needs: check
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        runtime: [bun, deno]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist
+      - name: Set up Bun
+        if: matrix.runtime == 'bun'
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - name: Set up Deno
+        if: matrix.runtime == 'deno'
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Smoke test on Bun
+        if: matrix.runtime == 'bun'
+        run: bun run test/smoke-runtime.mjs
+        env:
+          CARTIQ_API_KEY: runtime-smoke-key
+          CARTIQ_MARKET: runtime-smoke
+          CARTIQ_API_URL: https://runtime-smoke.example
+      - name: Smoke test on Deno
+        if: matrix.runtime == 'deno'
+        run: deno run --allow-env test/smoke-runtime.mjs
+        env:
+          CARTIQ_API_KEY: runtime-smoke-key
+          CARTIQ_MARKET: runtime-smoke
+          CARTIQ_API_URL: https://runtime-smoke.example
