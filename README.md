@@ -1,5 +1,8 @@
 # @cartiq/sdk
 
+[![CI](https://github.com/cartiq-ai/cartiq-sdk-ts/actions/workflows/ci.yml/badge.svg)](https://github.com/cartiq-ai/cartiq-sdk-ts/actions/workflows/ci.yml)
+[![License](https://img.shields.io/github/license/cartiq-ai/cartiq-sdk-ts)](LICENSE)
+
 TypeScript client for the [CartIQ](https://www.cartiq.net) market API: grounded product search,
 barcode lookup, offers, price history and market intelligence over resolved commerce catalogs.
 
@@ -217,6 +220,12 @@ npm run build
 `spec/openapi.json` is a vendored copy of the API contract. To update it, replace the file and
 run `npm run generate`; the test suite fails if a tool path in the spec has no client method or
 if the error table drifts from the spec.
+
+## Releasing
+
+1. Move the `## [Unreleased]` entries in [CHANGELOG.md](CHANGELOG.md) into a new `## [X.Y.Z] - YYYY-MM-DD` section (the brackets matter: the release workflow looks for `## [X.Y.Z]`), and bump `version` in `package.json`.
+2. Tag the release commit `vX.Y.Z` and push the tag (`git tag vX.Y.Z && git push origin vX.Y.Z`).
+3. The `Release` workflow creates the GitHub Release with that changelog section as its notes, then publishes to npm. If the section is missing, the release job fails and nothing is published.
 
 ## License
 

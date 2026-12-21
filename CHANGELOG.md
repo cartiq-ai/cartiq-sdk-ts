@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- CI smoke-tests the built package on Node.js 18 and 20, Bun and Deno, in addition to the full suite on Node.js 22 and 24.
+
 ## 0.1.0
 
 - First release: a typed client for every `/markets/{jurisdiction}/v1/<tool>` route,
