@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CartIQ, DEFAULT_BASE_URL, toSearchParams } from "../src/index.js";
-import { client, json, mockFetch } from "./helpers.js";
+import { client, json, mockFetch, refusal } from "./helpers.js";
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -133,10 +133,59 @@ describe("configuration", () => {
     expect(calls[0]!.url.pathname).toBe("/markets/sg/v1/future_tool");
   });
 
+  it("reports a rejected async hook without losing the response", async () => {
+    const unhandled = vi.fn();
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    process.on("unhandledRejection", unhandled);
+    try {
+      const { cartiq } = client({
+        onResponse: async () => {
+          throw new Error("metrics offline");
+        },
+      });
+      await expect(cartiq.describe()).resolves.toEqual({});
+      await new Promise<void>((resolve) => setImmediate(resolve));
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(unhandled).not.toHaveBeenCalled();
+    } finally {
+      process.off("unhandledRejection", unhandled);
+      warn.mockRestore();
+    }
+  });
+
+  it("calls an async hook once per attempt", async () => {
+    const attempts: number[] = [];
+    const { cartiq } = client(
+      {
+        onResponse: async ({ attempt }) => {
+          attempts.push(attempt);
+        },
+      },
+      refusal("unavailable", 503),
+      json({ ok: true }),
+    );
+    await expect(cartiq.describe()).resolves.toEqual({ ok: true });
+    expect(attempts).toEqual([0, 1]);
+  });
+
+  it("propagates synchronous hook errors", async () => {
+    const error = new Error("hook failed");
+    const { cartiq } = client({
+      onResponse: () => {
+        throw error;
+      },
+    });
+    await expect(cartiq.describe()).rejects.toBe(error);
+  });
+
   it("reports response metadata through onResponse", async () => {
     const seen: unknown[] = [];
     const { cartiq } = client(
-      { onResponse: (info) => seen.push(info) },
+      {
+        onResponse: (info) => {
+          seen.push(info);
+        },
+      },
       json({}, 200, {
         "x-request-id": "rid-1",
         "x-ratelimit-limit": "60",

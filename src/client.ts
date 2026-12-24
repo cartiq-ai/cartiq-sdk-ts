@@ -87,8 +87,11 @@ export interface CartIQOptions {
   maxRetryDelayMs?: number | undefined;
   /** Extra headers sent with every request. */
   headers?: Record<string, string> | undefined;
-  /** Called after every HTTP response, including refused ones and retried ones. */
-  onResponse?: ((info: ResponseInfo) => void) | undefined;
+  /**
+   * Called after each response, including refusals and retries. Async hooks run
+   * without blocking the request. Rejections are logged. Synchronous throws propagate.
+   */
+  onResponse?: ((info: ResponseInfo) => void | Promise<void>) | undefined;
 }
 
 export interface RequestOptions {
@@ -111,7 +114,7 @@ interface ResolvedOptions {
   maxRetries: number;
   maxRetryDelayMs: number;
   headers: Record<string, string>;
-  onResponse: ((info: ResponseInfo) => void) | undefined;
+  onResponse: ((info: ResponseInfo) => void | Promise<void>) | undefined;
 }
 
 const BACKOFF_BASE_MS = 500;
@@ -312,7 +315,7 @@ export class CartIQ {
       const requestId = response.headers.get("x-request-id") ?? undefined;
       const limit = intHeader(response.headers, "x-ratelimit-limit");
       const remaining = intHeader(response.headers, "x-ratelimit-remaining");
-      this.#options.onResponse?.({
+      const hook = this.#options.onResponse?.({
         tool,
         market,
         url,
@@ -322,6 +325,12 @@ export class CartIQ {
           limit !== undefined && remaining !== undefined ? { limit, remaining } : undefined,
         attempt,
       });
+
+      if (hook) {
+        Promise.resolve(hook).catch((error) => {
+          console.warn("CartIQ: onResponse hook rejected", error);
+        });
+      }
 
       let text: string;
       try {
