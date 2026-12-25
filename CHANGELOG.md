@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Test the SDK before creating a release and use npm trusted publishing for uploads.
+
 - `rateLimit` is only reported for integer `x-ratelimit-*` headers; a blank header no longer reads as 0 (#31).
 - Negative or non-finite `maxRetries`, `maxRetryDelayMs` and `timeoutMs` throw `RangeError` instead of retrying forever or disabling waits (#25).
 - Handle rejected async `onResponse` hooks without losing successful responses (#26).
