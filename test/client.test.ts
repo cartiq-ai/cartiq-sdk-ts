@@ -205,4 +205,48 @@ describe("configuration", () => {
       },
     ]);
   });
+
+  describe.each(["x-ratelimit-limit", "x-ratelimit-remaining"])("%s", (name) => {
+    it.each([
+      ["10", 10],
+      [" 10 ", 10],
+      ["0", 0],
+      ["0010", 10],
+      [undefined, undefined],
+      ["", undefined],
+      ["   ", undefined],
+      ["1.5", undefined],
+      ["1e3", undefined],
+      ["-1", undefined],
+      ["+1", undefined],
+      ["0x10", undefined],
+      ["1 0", undefined],
+      ["10, 20", undefined],
+      ["NaN", undefined],
+      ["Infinity", undefined],
+      ["9".repeat(400), undefined],
+    ])("reports the expected rate limit for %j", async (value, expected) => {
+      const headers: Record<string, string> = {
+        "x-ratelimit-limit": "60",
+        "x-ratelimit-remaining": "59",
+      };
+      if (value === undefined) delete headers[name];
+      else headers[name] = value;
+      const onResponse = vi.fn();
+      const { cartiq, calls } = client({ onResponse }, json({ ok: true }, 200, headers));
+
+      await expect(cartiq.describe()).resolves.toEqual({ ok: true });
+
+      expect(calls).toHaveLength(1);
+      expect(onResponse).toHaveBeenCalledTimes(1);
+      expect(onResponse.mock.calls[0]![0].rateLimit).toEqual(
+        expected === undefined
+          ? undefined
+          : {
+              limit: name === "x-ratelimit-limit" ? expected : 60,
+              remaining: name === "x-ratelimit-remaining" ? expected : 59,
+            },
+      );
+    });
+  });
 });

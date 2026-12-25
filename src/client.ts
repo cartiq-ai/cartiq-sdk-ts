@@ -172,8 +172,8 @@ function sleep(ms: number, signal: AbortSignal | undefined): Promise<void> {
 }
 
 function intHeader(headers: Headers, name: string): number | undefined {
-  const value = headers.get(name);
-  if (value === null) return undefined;
+  const value = headers.get(name)?.trim();
+  if (value === undefined || !/^\d+$/.test(value)) return undefined;
   const n = Number(value);
   return Number.isFinite(n) ? n : undefined;
 }
