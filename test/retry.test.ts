@@ -148,6 +148,19 @@ describe("retries", () => {
     random.mockRestore();
   });
 
+  it("backs off instead of retrying immediately for a negative retry-after", async () => {
+    const { cartiq, calls } = client(
+      {},
+      refusal("rate_limited", 429, { "retry-after": "-1" }),
+      json({ ok: true }),
+    );
+    const pending = cartiq.describe();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(calls).toHaveLength(1);
+    await expect(settle(pending)).resolves.toEqual({ ok: true });
+    expect(calls).toHaveLength(2);
+  });
+
   it("honours retry-after for after_header refusals", async () => {
     const { cartiq, calls } = client(
       {},
