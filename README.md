@@ -244,9 +244,18 @@ if the error table drifts from the spec.
 
 ## Releasing
 
+Contributors: add a short entry under `## [Unreleased]` in your PR.
+
+Maintainers: confirm ownership of the `@cartiq` scope and package first. If the package
+doesn't exist, coordinate the initial publication with the scope owner. Protect the `npm`
+GitHub environment for release tags. In the package's [trusted publisher settings](https://docs.npmjs.com/trusted-publishers/),
+allow `npm publish` from `cartiq-ai/cartiq-sdk-ts`, workflow `release.yml`, environment
+`npm`. Set the repository variable `NPM_TRUSTED_PUBLISHING` to `true` when ready.
+Validate the new connection with a release within two days. No npm write secret is needed.
+
 1. Move the `## [Unreleased]` entries in [CHANGELOG.md](CHANGELOG.md) into a new `## [X.Y.Z] - YYYY-MM-DD` section (the brackets matter: the release workflow looks for `## [X.Y.Z]`), and bump `version` in `package.json`.
 2. Tag the release commit `vX.Y.Z` and push the tag (`git tag vX.Y.Z && git push origin vX.Y.Z`).
-3. The `Release` workflow creates the GitHub Release with that changelog section as its notes, then publishes to npm. If the section is missing, the release job fails and nothing is published.
+3. The workflow checks the package version, runs tests and builds the tarball before creating the GitHub Release. Missing release notes block the release. With publishing enabled, the `npm` job uploads that tarball (`next` for prereleases, `latest` for stable versions). Otherwise the npm job is skipped.
 
 ## License
 
