@@ -203,7 +203,7 @@ export class CartIQ {
       timeoutMs: checkNonNegative("timeoutMs", options.timeoutMs ?? 30_000),
       maxRetries: checkNonNegative("maxRetries", options.maxRetries ?? 2),
       maxRetryDelayMs: checkNonNegative("maxRetryDelayMs", options.maxRetryDelayMs ?? 60_000),
-      headers: { ...options.headers },
+      headers: lowerKeys(options.headers ?? {}),
       onResponse: options.onResponse,
     };
   }
@@ -242,7 +242,7 @@ export class CartIQ {
     };
     if (o.apiKey) headers.authorization = `Bearer ${o.apiKey}`;
     if (options.requestId) headers["x-request-id"] = options.requestId;
-    if (!("user-agent" in lowerKeys(headers)) && isServerRuntime()) {
+    if (!("user-agent" in headers) && isServerRuntime()) {
       headers["user-agent"] = `cartiq-sdk-ts/${VERSION}`;
     }
 

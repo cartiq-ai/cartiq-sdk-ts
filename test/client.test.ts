@@ -25,6 +25,18 @@ describe("request building", () => {
     expect(calls[0]!.headers.get("accept")).toBe("application/json");
   });
 
+  it("merges custom headers case-insensitively in order of precedence", async () => {
+    const { cartiq, calls } = client({
+      apiKey: "k",
+      headers: { Authorization: "Bearer gw", Accept: "application/x-test", "X-Request-Id": "a" },
+    });
+    await cartiq.describe({ requestId: "b" });
+    const { headers } = calls[0]!;
+    expect(headers.get("authorization")).toBe("Bearer k");
+    expect(headers.get("accept")).toBe("application/x-test");
+    expect(headers.get("x-request-id")).toBe("b");
+  });
+
   it("omits authorization when there is no key", async () => {
     vi.stubEnv("CARTIQ_API_KEY", "");
     const mock = mockFetch(json({}));
