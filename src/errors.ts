@@ -109,8 +109,13 @@ export function parseRetryAfter(
   const trimmed = value.trim();
   if (trimmed === "") return undefined;
   if (/^\d+(\.\d+)?$/.test(trimmed)) return Number(trimmed);
+  // Date.parse also accepts non-HTTP values such as "-1" and ISO dates.
+  if (!/^[A-Za-z]{3}, \d{2} [A-Za-z]{3} \d{4} \d{2}:\d{2}:\d{2} GMT$/.test(trimmed)) {
+    return undefined;
+  }
   const date = Date.parse(trimmed);
-  if (Number.isNaN(date)) return undefined;
+  // Round-trip to reject impossible dates that Date.parse normalizes.
+  if (Number.isNaN(date) || new Date(date).toUTCString() !== trimmed) return undefined;
   return Math.max(0, (date - now) / 1000);
 }
 

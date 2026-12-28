@@ -99,8 +99,22 @@ describe("error mapping", () => {
     expect(parseRetryAfter(null)).toBeUndefined();
     expect(parseRetryAfter("")).toBeUndefined();
     expect(parseRetryAfter("7")).toBe(7);
-    expect(parseRetryAfter("soon")).toBeUndefined();
+    expect(parseRetryAfter("120")).toBe(120);
+    expect(parseRetryAfter("0")).toBe(0);
+    expect(parseRetryAfter("0.5")).toBe(0.5);
     const now = Date.parse("2026-01-01T00:00:00Z");
     expect(parseRetryAfter("Thu, 01 Jan 2026 00:00:30 GMT", now)).toBe(30);
+    expect(parseRetryAfter("Wed, 31 Dec 2025 23:59:30 GMT", now)).toBe(0);
+  });
+
+  it.each([
+    "-1",
+    "+1",
+    "2026-12-24",
+    "soon",
+    "Fri, 30 Feb 2026 00:00:00 GMT",
+    "Fri, 01 Jan 2026 00:00:30 GMT",
+  ])("ignores malformed retry-after values: %s", (value) => {
+    expect(parseRetryAfter(value)).toBeUndefined();
   });
 });
