@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- An invalid `requestId` is rejected before the request is sent (#28).
 - Ignore malformed `retry-after` values (such as `-1`) instead of retrying immediately (#30).
 - `rateLimit` is only reported for integer `x-ratelimit-*` headers; a blank header no longer reads as 0 (#31).
 - Negative or non-finite `maxRetries`, `maxRetryDelayMs` and `timeoutMs` throw `RangeError` instead of retrying forever or disabling waits (#25).
