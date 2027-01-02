@@ -72,6 +72,23 @@ describe("request building", () => {
     expect(calls[0]!.headers.get("x-app")).toBe("demo");
   });
 
+  it.each(["abc-123_x.y", "a".repeat(64)])("sends the valid request id %s", async (requestId) => {
+    const { cartiq, calls } = client();
+    await cartiq.describe({ requestId });
+    expect(calls[0]!.headers.get("x-request-id")).toBe(requestId);
+  });
+
+  it.each(["", "has space", "a\nb", "a\n", "a".repeat(65)])(
+    "rejects the invalid request id %j before sending",
+    async (requestId) => {
+      const { cartiq, calls } = client();
+      await expect(cartiq.describe({ requestId })).rejects.toThrow(
+        new TypeError("requestId must be 1-64 characters from A-Z a-z 0-9 - _ ."),
+      );
+      expect(calls).toHaveLength(0);
+    },
+  );
+
   it("strips a trailing slash from the base URL and encodes the market", async () => {
     const { cartiq, calls } = client({ baseUrl: "https://api.example.com/", market: "a/b" });
     await cartiq.describe();

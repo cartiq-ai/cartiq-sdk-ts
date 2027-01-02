@@ -105,6 +105,9 @@ export interface RequestOptions {
   requestId?: string | undefined;
 }
 
+/** What the API accepts as `x-request-id`. */
+const REQUEST_ID = /^[A-Za-z0-9._-]{1,64}$/;
+
 interface ResolvedOptions {
   apiKey: string | undefined;
   market: string;
@@ -232,6 +235,9 @@ export class CartIQ {
     params?: QueryParams,
     options: RequestOptions = {},
   ): Promise<T> {
+    if (options.requestId !== undefined && !REQUEST_ID.test(options.requestId)) {
+      throw new TypeError("requestId must be 1-64 characters from A-Z a-z 0-9 - _ .");
+    }
     const o = this.#options;
     const market = o.market;
     const query = toSearchParams(params).toString();
